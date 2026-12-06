@@ -419,6 +419,26 @@ DisplayError ResourceDefault::PostCommit(Handle display_ctx, DispLayerStack *dis
     }
   }
 
+  if (disp_layer_stack && disp_layer_stack->stack) {
+    LayerStack *layer_stack = disp_layer_stack->stack;
+    HWLayersInfo &hw_layers_info = disp_layer_stack->info;
+    layer_stack->retire_fence = hw_layers_info.retire_fence;
+
+    const size_t hw_layer_count =
+        std::min(hw_layers_info.hw_layers.size(), hw_layers_info.index.size());
+    for (size_t i = 0; i < hw_layer_count; i++) {
+      uint32_t layer_index = hw_layers_info.index.at(i);
+      if (layer_index < layer_stack->layers.size() && layer_stack->layers.at(layer_index)) {
+        layer_stack->layers.at(layer_index)->input_buffer.release_fence =
+            hw_layers_info.hw_layers.at(i).input_buffer.release_fence;
+      }
+    }
+
+    if (layer_stack->output_buffer && hw_layers_info.output_buffer) {
+      layer_stack->output_buffer->release_fence = hw_layers_info.output_buffer->release_fence;
+    }
+  }
+
   display_resource_ctx->frame_count++;
 
   return kErrorNone;
