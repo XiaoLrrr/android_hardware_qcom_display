@@ -517,12 +517,11 @@ void HWCSession::GetCapabilities(uint32_t *outCount, int32_t *outCapabilities) {
   if (Debug::Get()->GetProperty(DISABLE_SKIP_VALIDATE_PROP, &value) == kErrorNone) {
     disable_skip_validate = (value == 1);
   }
-  uint32_t count = 1 + (disable_skip_validate ? 0 : 1);
+  uint32_t count = disable_skip_validate ? 0 : 1;
 
   if (outCapabilities != nullptr && (*outCount >= count)) {
-    outCapabilities[0] = HWC2_CAPABILITY_SKIP_CLIENT_COLOR_TRANSFORM;
     if (!disable_skip_validate) {
-      outCapabilities[1] = HWC2_CAPABILITY_SKIP_VALIDATE;
+      outCapabilities[0] = HWC2_CAPABILITY_SKIP_VALIDATE;
     }
   }
   *outCount = count;
@@ -3794,15 +3793,14 @@ int32_t HWCSession::GetDisplayCapabilities(hwc2_display_t display,
     int32_t has_doze_support = 0;
     GetDozeSupport(display, &has_doze_support);
 
-    // TODO(user): Handle SKIP_CLIENT_COLOR_TRANSFORM based on DSPP availability
+    // Do not advertise SKIP_CLIENT_COLOR_TRANSFORM when legacy vendor libsdm-color
+    // cannot convert PostBlendPCC; let SurfaceFlinger RenderEngine apply color transforms.
     if (has_doze_support) {
-      *capabilities = {HwcDisplayCapability::SKIP_CLIENT_COLOR_TRANSFORM,
-                       HwcDisplayCapability::DOZE,
+      *capabilities = {HwcDisplayCapability::DOZE,
                        HwcDisplayCapability::BRIGHTNESS,
                        HwcDisplayCapability::PROTECTED_CONTENTS};
     } else {
-      *capabilities = {HwcDisplayCapability::SKIP_CLIENT_COLOR_TRANSFORM,
-                       HwcDisplayCapability::BRIGHTNESS,
+      *capabilities = {HwcDisplayCapability::BRIGHTNESS,
                        HwcDisplayCapability::PROTECTED_CONTENTS};
     }
   }
