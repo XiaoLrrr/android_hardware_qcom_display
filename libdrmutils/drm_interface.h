@@ -80,6 +80,7 @@ enum struct DRMOps {
    *      uint32_t - zorder
    */
   PLANE_SET_ZORDER,
+  PLANE_SET_ZTE_HBM_LAYER,
   /*
    * Op: Sets plane rotation flags
    * Arg: uint32_t - Plane ID

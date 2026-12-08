@@ -1482,6 +1482,21 @@ void HWDeviceDRM::SetupAtomic(Fence::ScopedRef &scoped_ref, HWLayersInfo *hw_lay
     drm_atomic_intf_->Perform(sde_drm::DRMOps::PLANES_RESET_LUT, token_.crtc_id);
   }
 
+  if (IsPrimaryDisplay() && !validate) {
+    bool zte_hbm_active = hw_layers_info->flags.fod_pressed_present;
+    for (uint32_t j = 0; !zte_hbm_active && j < hw_layer_count; j++) {
+      if (hw_layers_info->hw_layers.at(j).flags.fod_pressed) {
+        zte_hbm_active = true;
+      }
+    }
+    if (last_zte_hbm_state_ != zte_hbm_active) {
+      last_zte_hbm_state_ = zte_hbm_active;
+      DLOGI("ZTE HBM DRM layer -> %d (fod_present=%d, hw_layers=%u)",
+            zte_hbm_active ? 1 : 0, hw_layers_info->flags.fod_pressed_present ? 1 : 0,
+            hw_layer_count);
+    }
+  }
+
   for (uint32_t i = 0; i < hw_layer_count; i++) {
     Layer &layer = hw_layers_info->hw_layers.at(i);
     LayerBuffer *input_buffer = &layer.input_buffer;
@@ -1514,19 +1529,18 @@ void HWDeviceDRM::SetupAtomic(Fence::ScopedRef &scoped_ref, HWLayersInfo *hw_lay
       if (pipe_info->valid && fb_id) {
         uint32_t pipe_id = pipe_info->pipe_id;
 
+        if (IsPrimaryDisplay()) {
+          uint32_t zte_hbm = (layer.flags.fod_pressed ||
+                              (hw_layers_info->flags.fod_pressed_present &&
+                               i == hw_layer_count - 1))
+                                 ? 1u
+                                 : 0u;
+          drm_atomic_intf_->Perform(DRMOps::PLANE_SET_ZTE_HBM_LAYER, pipe_id, zte_hbm);
+        }
+
         if (update_config) {
           drm_atomic_intf_->Perform(DRMOps::PLANE_SET_ALPHA, pipe_id, layer.plane_alpha);
-
-#ifdef UDFPS_ZPOS
-          uint32_t z_order = pipe_info->z_order;
-          if (layer.flags.fod_pressed ||
-              (hw_layers_info->flags.fod_pressed_present && i == hw_layer_count - 1)) {
-            z_order |= FOD_PRESSED_LAYER_ZORDER;
-          }
-          drm_atomic_intf_->Perform(DRMOps::PLANE_SET_ZORDER, pipe_id, z_order);
-#else
           drm_atomic_intf_->Perform(DRMOps::PLANE_SET_ZORDER, pipe_id, pipe_info->z_order);
-#endif
 
           sde_drm::DRMFp16CscType fp16_csc_type = sde_drm::DRMFp16CscType::kFP16CscTypeMax;
           int fp16_igc_en = 0;

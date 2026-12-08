@@ -787,6 +787,7 @@ void HWCDisplay::BuildLayerStack() {
 
   DTRACE_SCOPED();
   // Add one layer for fb target
+  layer_stack_.flags.fod_pressed_present = false;
   for (auto hwc_layer : layer_set_) {
     // Reset layer data which SDM may change
     hwc_layer->ResetPerFrameData();
@@ -801,15 +802,12 @@ void HWCDisplay::BuildLayerStack() {
       layer->flags.solid_fill = true;
     }
 
-#ifdef UDFPS_ZPOS
     if (hwc_layer->IsFodPressed()) {
       layer->flags.fod_pressed = true;
       layer_stack_.flags.fod_pressed_present = true;
     } else {
       layer->flags.fod_pressed = false;
-      layer_stack_.flags.fod_pressed_present = false;
     }
-#endif
 
     if (!hwc_layer->IsDataSpaceSupported()) {
       layer->flags.skip = true;

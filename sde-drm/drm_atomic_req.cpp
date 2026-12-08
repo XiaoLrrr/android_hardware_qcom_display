@@ -102,6 +102,7 @@ int DRMAtomicReq::Perform(DRMOps opcode, uint32_t obj_id, ...) {
     case DRMOps::PLANE_SET_SRC_RECT:
     case DRMOps::PLANE_SET_DST_RECT:
     case DRMOps::PLANE_SET_ZORDER:
+    case DRMOps::PLANE_SET_ZTE_HBM_LAYER:
     case DRMOps::PLANE_SET_ROTATION:
     case DRMOps::PLANE_SET_ALPHA:
     case DRMOps::PLANE_SET_BLEND_TYPE:

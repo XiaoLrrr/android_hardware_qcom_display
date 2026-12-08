@@ -124,9 +124,7 @@ class HWCLayer {
   void SetReleaseFence(const shared_ptr<Fence> &release_fence);
   bool IsLayerCompatible() { return compatible_; }
   void IgnoreSdrHistogramMetadata(bool disable) { ignore_sdr_histogram_md_ = disable; }
-#ifdef UDFPS_ZPOS
   bool IsFodPressed() { return fod_pressed_; }
-#endif
 
  private:
   Layer *layer_ = nullptr;
@@ -152,9 +150,7 @@ class HWCLayer {
   bool secure_ = false;
   bool compatible_ = false;
   bool ignore_sdr_histogram_md_ = false;
-#ifdef UDFPS_ZPOS
   bool fod_pressed_ = false;
-#endif
 
   // Composition requested by client(SF) Original
   HWC2::Composition client_requested_orig_ = HWC2::Composition::Device;

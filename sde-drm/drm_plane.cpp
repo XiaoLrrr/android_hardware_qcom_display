@@ -1150,6 +1150,15 @@ void DRMPlane::Perform(DRMOps code, drmModeAtomicReq *req, va_list args) {
       DRM_LOGD("Plane %d: Setting z %d", obj_id, zpos);
     } break;
 
+    case DRMOps::PLANE_SET_ZTE_HBM_LAYER: {
+      uint32_t hbm_layer = va_arg(args, uint32_t);
+      if (prop_mgr_.IsPropertyAvailable(DRMProperty::ZTE_HBM_LAYER)) {
+        prop_id = prop_mgr_.GetPropertyId(DRMProperty::ZTE_HBM_LAYER);
+        AddProperty(req, obj_id, prop_id, hbm_layer, true /* cache */, tmp_prop_val_map_);
+        DRM_LOGD("Plane %d: Setting zte_hbm_layer %u", obj_id, hbm_layer);
+      }
+    } break;
+
     case DRMOps::PLANE_SET_ROTATION: {
       uint32_t rot_bit_mask = va_arg(args, uint32_t);
       uint32_t drm_rot_bit_mask = 0;
@@ -1429,6 +1438,7 @@ void DRMPlane::Unset(bool is_commit, drmModeAtomicReq *req) {
   PerformWrapper(DRMOps::PLANE_SET_SRC_RECT, req, rect);
   PerformWrapper(DRMOps::PLANE_SET_DST_RECT, req, rect);
   PerformWrapper(DRMOps::PLANE_SET_EXCL_RECT, req, rect);
+  PerformWrapper(DRMOps::PLANE_SET_ZTE_HBM_LAYER, req, 0);
   if (plane_type_info_.inverse_pma) {
     PerformWrapper(DRMOps::PLANE_SET_INVERSE_PMA, req, 0);
   }

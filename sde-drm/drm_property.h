@@ -85,6 +85,7 @@ enum struct DRMProperty {
   SRC_W,
   SRC_H,
   ZPOS,
+  ZTE_HBM_LAYER,
   ALPHA,
   EXCL_RECT,
   H_DECIMATE,
